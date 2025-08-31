@@ -1,0 +1,42 @@
+{
+  "_comment": "Koodo Reader Link Tool Configuration File",
+  "_comment2": "Modify the paths below to match your system setup",
+  
+  "book_directory": "~/Book/",
+  "_comment_book_directory": "Your main book collection directory",
+  
+  "koodo_library_directory": "~/Book/书库/book/",
+  "_comment_koodo_library_directory": "Koodo Reader's library directory where books are stored",
+  
+  "supported_formats": ["pdf", "epub", "mobi", "azw3"],
+  "_comment_supported_formats": "File formats to process (don't change unless necessary)",
+  
+  "md5_mapping_file": "~/Book/tool/md5_mapping.json",
+  "_comment_md5_mapping_file": "Where to store the MD5 mapping database",
+  
+  "log_directory": "~/Book/tool/log/",
+  "_comment_log_directory": "Directory for log files",
+  
+  "tool_directory": "~/Book/tool/",
+  "_comment_tool_directory": "Main tool directory for data and logs",
+  
+  "_usage_examples": {
+    "_comment": "Example configurations for different setups:",
+    "macOS_app_store": {
+      "book_directory": "~/Documents/Books/",
+      "koodo_library_directory": "~/Library/Containers/com.troyeguo.koodo-reader/Data/Documents/book/"
+    },
+    "macOS_portable": {
+      "book_directory": "~/Documents/Books/",
+      "koodo_library_directory": "~/Documents/koodo-reader/book/"
+    },
+    "linux_appimage": {
+      "book_directory": "~/Documents/Books/",
+      "koodo_library_directory": "~/.config/koodo-reader/book/"
+    },
+    "linux_package": {
+      "book_directory": "~/Documents/Books/",
+      "koodo_library_directory": "~/.local/share/koodo-reader/book/"
+    }
+  }
+}

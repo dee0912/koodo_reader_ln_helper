@@ -38,7 +38,31 @@ Koodo Reader 最新正式版本 2.1.1 取消了使用引用方式导入图书。
 - **安全操作**：删除的文件会移动到系统回收站，支持恢复
 - **详细日志**：记录所有操作过程和结果
 
-### 安装
+### 安装与使用
+
+#### 方式一：使用预编译二进制文件（推荐）
+
+1. 从 [Releases](../../releases) 页面下载对应系统的可执行文件
+2. 解压下载的文件
+3. 直接运行可执行文件：
+
+```bash
+# 使用默认配置
+./koodo-ln-tool --scan
+./koodo-ln-tool --link
+
+# 使用自定义配置文件
+./koodo-ln-tool --scan --config my_config.json
+./koodo-ln-tool --link --config /path/to/config.json
+
+# 预览模式（不实际执行）
+./koodo-ln-tool --scan --dry-run
+./koodo-ln-tool --link --dry-run
+```
+
+> 💡 **配置说明**：二进制文件完全支持自定义配置，既可以修改默认配置文件，也可以使用 `--config` 参数指定任意位置的配置文件。
+
+#### 方式二：从源码运行
 
 1. 克隆项目：
 ```bash
@@ -59,11 +83,34 @@ pip install -r requirements.txt
 
 ### 使用方法
 
+#### 快速开始
+
+1. **检查路径**：确认你的图书目录和 Koodo Reader 书库位置
+   - 默认图书目录：`~/Book/`
+   - 默认 Koodo Reader 书库：`~/Book/书库/book/`
+   - 如需修改，请参考 [配置](#配置) 部分
+
+2. **扫描建立映射**：
+   ```bash
+   ./koodo-ln-tool --scan
+   ```
+
+3. **创建符号链接**：
+   ```bash
+   ./koodo-ln-tool --link
+   ```
+
+#### 详细使用说明
+
 #### 1. 扫描并建立 MD5 映射
 
 首次使用或添加新书籍后，运行扫描命令：
 
 ```bash
+# 使用二进制文件
+./koodo-ln-tool --scan
+
+# 或使用源码
 python koodo_ln_tool.py --scan
 ```
 
@@ -72,37 +119,113 @@ python koodo_ln_tool.py --scan
 在 Koodo Reader 书库中创建符号链接替换重复文件：
 
 ```bash
+# 使用二进制文件
+./koodo-ln-tool --link
+
+# 或使用源码
 python koodo_ln_tool.py --link
 ```
 
-### 3. 预览模式
+#### 3. 预览模式
 
 查看将要执行的操作，不实际执行：
 
 ```bash
+# 使用二进制文件
+./koodo-ln-tool --scan --dry-run
+./koodo-ln-tool --link --dry-run
+
+# 或使用源码
 python koodo_ln_tool.py --scan --dry-run
 python koodo_ln_tool.py --link --dry-run
 ```
 
-### 4. 详细输出
+#### 4. 详细输出
 
 启用详细日志输出：
 
 ```bash
+# 使用二进制文件
+./koodo-ln-tool --scan --verbose
+
+# 或使用源码
 python koodo_ln_tool.py --scan --verbose
 ```
 
 ## 配置
 
+### 默认配置
+
 工具使用以下默认配置：
 
 - **用户图书目录**：`~/Book/`
-- **Koodo Reader 书库目录**：`~/Book/书库/`
+- **Koodo Reader 书库目录**：`~/Book/书库/book/`
 - **支持的文件格式**：`pdf`, `epub`, `mobi`, `azw3`
 - **MD5 映射文件**：`~/Book/tool/md5_mapping.json`
 - **日志目录**：`~/Book/tool/log/`
 
-配置文件将自动创建在 `~/Book/tool/config.json`，您可以根据需要修改配置。
+### 自定义配置
+
+如果您的图书目录和 Koodo Reader 书库不在默认位置，可以通过以下方式自定义：
+
+#### 方法一：修改配置文件
+
+1. 首次运行后，工具会在 `~/Book/tool/config.json` 创建配置文件
+2. 编辑该文件修改路径：
+
+```json
+{
+    "book_directory": "/path/to/your/books/",
+    "koodo_library_directory": "/path/to/koodo/library/",
+    "supported_formats": ["pdf", "epub", "mobi", "azw3"],
+    "md5_mapping_file": "/path/to/your/books/tool/md5_mapping.json",
+    "log_directory": "/path/to/your/books/tool/log/",
+    "tool_directory": "/path/to/your/books/tool/"
+}
+```
+
+#### 方法二：使用命令行参数
+
+```bash
+# 使用自定义配置文件
+./koodo-ln-tool --scan --config /path/to/custom/config.json
+./koodo-ln-tool --link --config /path/to/custom/config.json
+```
+
+#### 方法三：创建自定义配置文件
+
+您可以参考项目中的 `config.example.json` 示例文件，创建一个新的配置文件，例如 `my_config.json`：
+
+```json
+{
+    "book_directory": "/Users/username/Documents/Books/",
+    "koodo_library_directory": "/Users/username/Library/Application Support/koodo-reader/book/",
+    "supported_formats": ["pdf", "epub", "mobi", "azw3"],
+    "md5_mapping_file": "/Users/username/Documents/Books/tool/md5_mapping.json",
+    "log_directory": "/Users/username/Documents/Books/tool/log/",
+    "tool_directory": "/Users/username/Documents/Books/tool/"
+}
+```
+
+然后使用：
+```bash
+./koodo-ln-tool --scan --config my_config.json
+```
+
+### 常见路径参考
+
+如果你的 Koodo Reader 不在默认位置，可以参考以下常见路径：
+
+#### macOS：
+- **App Store 版**：`~/Library/Containers/com.troyeguo.koodo-reader/Data/Documents/book/`
+- **应用程序版**：`~/Library/Application Support/koodo-reader/book/`
+- **便携版**：`~/Documents/koodo-reader/book/`
+
+#### Linux：
+- **AppImage 版**：`~/.config/koodo-reader/book/`
+- **包管理器安装**：`~/.local/share/koodo-reader/book/`
+
+> 💡 **提示**：如果不确定路径，可以在 Koodo Reader 的设置中查看书库路径，或者导入一本测试书籍后查看文件被复制到哪个目录。
 
 ## 工作原理
 
@@ -193,9 +316,42 @@ koodo-reader-ln-tool/
 ├── md5_manager.py       # MD5 映射管理
 ├── link_manager.py      # 符号链接管理
 ├── utils.py             # 工具函数
+├── build.py             # 打包脚本
+├── build.sh             # 打包 Shell 脚本
 ├── requirements.txt     # 依赖列表
 └── README.md           # 说明文档
 ```
+
+### 构建二进制文件
+
+如果你想自己构建可执行文件：
+
+1. 安装运行时依赖：
+```bash
+pip install -r requirements.txt
+```
+
+2. 安装开发依赖：
+```bash
+pip install -r requirements-dev.txt
+```
+
+3. 运行打包脚本：
+```bash
+# 使用 Python 脚本
+python build.py
+
+# 或使用 Shell 脚本
+./build.sh
+```
+
+4. 构建完成后，可执行文件位于 `release/` 目录中。
+
+### 构建要求
+
+- Python 3.8+
+- PyInstaller 6.15.0+
+- 所有项目依赖已安装
 
 ### 贡献
 
@@ -297,15 +453,80 @@ python koodo_ln_tool.py --scan --verbose
 
 ### Configuration
 
+### Configuration
+
+#### Default Configuration
+
 The tool uses the following default configuration:
 
 - **User Book Directory**: `~/Book/`
-- **Koodo Reader Library Directory**: `~/Book/书库/`
+- **Koodo Reader Library Directory**: `~/Book/书库/book/`
 - **Supported File Formats**: `pdf`, `epub`, `mobi`, `azw3`
 - **MD5 Mapping File**: `~/Book/tool/md5_mapping.json`
 - **Log Directory**: `~/Book/tool/log/`
 
-Configuration file will be automatically created at `~/Book/tool/config.json`, which you can modify as needed.
+#### Custom Configuration
+
+If your book directory and Koodo Reader library are not in the default locations, you can customize them through the following methods:
+
+##### Method 1: Edit Configuration File
+
+1. After the first run, the tool will create a configuration file at `~/Book/tool/config.json`
+2. Edit the file to modify paths:
+
+```json
+{
+    "book_directory": "/path/to/your/books/",
+    "koodo_library_directory": "/path/to/koodo/library/",
+    "supported_formats": ["pdf", "epub", "mobi", "azw3"],
+    "md5_mapping_file": "/path/to/your/books/tool/md5_mapping.json",
+    "log_directory": "/path/to/your/books/tool/log/",
+    "tool_directory": "/path/to/your/books/tool/"
+}
+```
+
+##### Method 2: Use Command Line Arguments
+
+```bash
+# Use custom configuration file
+./koodo-ln-tool --scan --config /path/to/custom/config.json
+./koodo-ln-tool --link --config /path/to/custom/config.json
+```
+
+##### Method 3: Create Custom Configuration File
+
+You can refer to the `config.example.json` file in the project, then create a new configuration file, e.g., `my_config.json`:
+
+```json
+{
+    "book_directory": "/Users/username/Documents/Books/",
+    "koodo_library_directory": "/Users/username/Library/Application Support/koodo-reader/book/",
+    "supported_formats": ["pdf", "epub", "mobi", "azw3"],
+    "md5_mapping_file": "/Users/username/Documents/Books/tool/md5_mapping.json",
+    "log_directory": "/Users/username/Documents/Books/tool/log/",
+    "tool_directory": "/Users/username/Documents/Books/tool/"
+}
+```
+
+Then use:
+```bash
+./koodo-ln-tool --scan --config my_config.json
+```
+
+#### Common Path Reference
+
+If your Koodo Reader is not in the default location, you can refer to these common paths:
+
+##### macOS:
+- **App Store version**: `~/Library/Containers/com.troyeguo.koodo-reader/Data/Documents/book/`
+- **Application version**: `~/Library/Application Support/koodo-reader/book/`
+- **Portable version**: `~/Documents/koodo-reader/book/`
+
+##### Linux:
+- **AppImage version**: `~/.config/koodo-reader/book/`
+- **Package manager**: `~/.local/share/koodo-reader/book/`
+
+> 💡 **Tip**: If you're unsure about the path, check the library path in Koodo Reader settings, or import a test book and see where the file gets copied.
 
 ### How It Works
 

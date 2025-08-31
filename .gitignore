@@ -137,10 +137,19 @@ config.json
 # GitHub Copilot instructions (contains project context)
 .github/copilot-instructions.md
 
+# Keep GitHub Actions workflows
+!.github/workflows/
+
 # Tool generated files
 md5_mapping.json
 log/
 logs/
+
+# Build and distribution
+build/
+dist/
+release/
+*.spec
 
 # User data directories
 Book/
